@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mutually Fulfilling Cities Project</title>
+<meta name="description" content="Designing cities for intergenerational joy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b1f4b;
+    --cream: #fbf7f0;
+    --coral: #e8685a;
+    --sky: #7fb8d9;
+    --sun: #f3c969;
+    --ink: #1b2233;
+    --font-head: "Poppins", system-ui, sans-serif;
+    --font-body: "Roboto", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-body); color: var(--ink); background: var(--cream); line-height: 1.6; }
+
+  /* Top nav: hidden over the hero, slides in once you scroll */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 5vw; background: rgba(251,247,240,.92); backdrop-filter: blur(8px);
+    transform: translateY(-100%); transition: transform .4s ease;
+  }
+  .nav.show { transform: translateY(0); }
+  .nav strong { font-family: var(--font-head); color: var(--navy); font-size: .95rem; letter-spacing: .08em; }
+  .nav a { color: var(--navy); text-decoration: none; margin-left: 1.5rem; font-size: .95rem; }
+  .nav a:hover { color: var(--coral); }
+
+  /* HERO: your image, full screen. It fades and drifts as you scroll. */
+  .hero { position: relative; height: 100vh; min-height: 480px; overflow: hidden; background: #e9e4dc; }
+  .hero-img {
+    position: absolute; inset: -5% 0; /* extra room for the parallax drift */
+    background: url("images/hero.jpg") center / cover no-repeat;
+    will-change: transform, opacity;
+  }
+  .hero h1 { /* the title is already in the image; this keeps it readable by screen readers and search engines */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  }
+  .scroll-cue {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    color: var(--navy); font-family: var(--font-head); font-size: .75rem; letter-spacing: .25em;
+    text-transform: uppercase; text-decoration: none; text-align: center; transition: opacity .3s;
+  }
+  .scroll-cue span { display: block; margin-top: 6px; font-size: 1.2rem; animation: bob 1.6s infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  /* SECTIONS: each has its own colour, so the page visibly "changes" as you scroll */
+  section.panel { padding: 14vh 8vw; min-height: 80vh; display: flex; align-items: center; }
+  .inner { max-width: 760px; margin: 0 auto; }
+  .panel h2 { font-family: var(--font-head); font-weight: 700; color: var(--navy); font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: .04em; margin-bottom: 1rem; text-transform: uppercase; }
+  .panel p { font-size: 1.15rem; margin-bottom: 1rem; font-weight: 300; }
+  .eyebrow { font-family: var(--font-head); letter-spacing: .3em; font-size: .8rem; text-transform: uppercase; color: var(--coral); margin-bottom: .5rem; }
+
+  #about   { background: var(--cream); }
+  #ideas   { background: var(--sky); }
+  #join    { background: var(--sun); }
+  #contact { background: var(--navy); color: var(--cream); }
+  #contact h2, #contact .eyebrow { color: var(--cream); }
+  #contact a { color: var(--sun); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+  .card { background: rgba(255,255,255,.75); border-radius: 14px; padding: 1.3rem; }
+  .card h3 { font-family: var(--font-head); color: var(--navy); font-size: 1.05rem; margin-bottom: .4rem; }
+  .card p { font-size: 1rem; margin: 0; }
+
+  .btn { display: inline-block; margin-top: .8rem; padding: .8rem 1.6rem; background: var(--navy); color: var(--cream); font-family: var(--font-head); text-decoration: none; border-radius: 999px; letter-spacing: .08em; }
+  .btn:hover { background: var(--coral); }
+
+  /* Reveal-on-scroll */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  footer { background: #07142f; color: #aab3c9; text-align: center; padding: 1.5rem; font-size: .85rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .scroll-cue span { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <strong>THE MUTUALLY FULFILLING CITIES PROJECT</strong>
+  <div>
+    <a href="#about">About</a>
+    <a href="#ideas">Ideas</a>
+    <a href="#join">Get involved</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-img" id="heroImg" role="img" aria-label="A Lisbon square with bunting, a café terrace and a children's playground"></div>
+  <h1>The Mutually Fulfilling Cities Project: designing cities for intergenerational joy</h1>
+  <a class="scroll-cue" id="cue" href="#about">Scroll<span>↓</span></a>
+</header>
+
+<section class="panel" id="about">
+  <div class="inner reveal">
+    <p class="eyebrow">About</p>
+    <h2>Cities for every age</h2>
+    <p>Replace this with a short introduction to the project: what it is, who it’s for and why it matters.</p>
+    <p>Children, parents, and older neighbours all share the same streets and squares. This project explores how to design places where each generation’s presence makes the others’ lives better.</p>
+  </div>
+</section>
+
+<section class="panel" id="ideas">
+  <div class="inner reveal">
+    <p class="eyebrow">Ideas</p>
+    <h2>What we explore</h2>
+    <div class="cards">
+      <div class="card"><h3>Shared public spaces</h3><p>Playgrounds beside café terraces, benches within sight of slides.</p></div>
+      <div class="card"><h3>Everyday mobility</h3><p>Streets that feel safe and easy for a toddler and a grandparent alike.</p></div>
+      <div class="card"><h3>Community life</h3><p>Festivals, markets, and rituals that bring generations together.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="join">
+  <div class="inner reveal">
+    <p class="eyebrow">Get involved</p>
+    <h2>Join the conversation</h2>
+    <p>Tell visitors how they can take part: share a story, suggest a place, collaborate on research, or follow along.</p>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+</section>
+
+<section class="panel" id="contact">
+  <div class="inner reveal">
+    <p class="eyebrow">Contact</p>
+    <h2>Say hello</h2>
+    <p>Email: <a href="mailto:you@example.com">you@example.com</a></p>
+  </div>
+</section>
+
+<footer>© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</footer>
+
+<script>
+  const nav = document.getElementById("nav");
+  const heroImg = document.getElementById("heroImg");
+  const cue = document.getElementById("cue");
+  const heroH = () => document.getElementById("top").offsetHeight;
+
+  // Hero: parallax drift + fade out as you scroll past it; nav slides in
+  function onScroll() {
+    const y = window.scrollY, h = heroH();
+    const p = Math.min(y / h, 1);
+    heroImg.style.transform = "translateY(" + (y * 0.25) + "px) scale(" + (1 + p * 0.06) + ")";
+    heroImg.style.opacity = 1 - p * 0.6;
+    cue.style.opacity = 1 - p * 3;
+    nav.classList.toggle("show", y > h * 0.6);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // Sections fade up when they enter the viewport
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.2 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
