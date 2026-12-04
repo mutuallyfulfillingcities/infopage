@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the work-to-date | The Mutually Fulfilling Cities Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b2247;
+    --ink: #111;
+    --font-head: "Poppins", system-ui, sans-serif;
+    --font-body: "Roboto", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-body); color: var(--ink); background: #fff;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 0 2vw;
+  }
+
+  /* Heading */
+  .top { text-align: right; padding-top: 2.5vh; }
+  h1 { font-weight: 300; font-size: clamp(1.8rem, 3vw, 3.6rem); letter-spacing: -.05em; line-height: 1.1; }
+  .sub { font-weight: 400; font-size: clamp(.95rem, 1.2vw, 1.4rem); letter-spacing: -.01em; margin-top: .3em; }
+  .sub a { color: inherit; text-underline-offset: 3px; }
+  .sub a:hover { color: var(--navy); }
+  hr.dots { border: 0; border-top: 2px dotted #333; margin: 1.2vh 0 0; }
+
+  /* Viewer: [previous] [book] [next] */
+  .viewer {
+    flex: 1; min-height: 0; padding: 2vh 0;
+    display: grid; grid-template-columns: minmax(90px, 15vw) minmax(0, 1fr) minmax(90px, 15vw); grid-template-rows: minmax(0, 1fr);
+  }
+  .stage { min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .turn {
+    background: none; border: 0; cursor: pointer; align-self: center;
+    font-family: var(--font-body); font-weight: 300; font-size: clamp(1rem, 1.5vw, 1.7rem);
+    letter-spacing: -.01em; line-height: 1.25; color: var(--ink); padding: 1rem 1.5rem;
+  }
+  .turn.prev { text-align: right; }
+  .turn.next { text-align: left; }
+  .turn:hover:not(:disabled), .turn:focus-visible { font-weight: 700; }
+  .turn:disabled { opacity: .3; cursor: default; }
+  .turn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  /* The book */
+  .book { position: relative; perspective: 2600px; }
+  .pg { position: absolute; top: 0; width: 50%; height: 100%; }
+  .pg.left { left: 0; }
+  .pg.right { left: 50%; }
+  .pg canvas, .face canvas { width: 100%; height: 100%; display: block; background: #fff; }
+  .pg canvas { box-shadow: 0 2px 14px rgba(0,0,0,.14); }
+
+  .flipper { position: absolute; top: 0; width: 50%; height: 100%; display: none; transform-style: preserve-3d; z-index: 5; }
+  .flipper.next { left: 50%; transform-origin: left center; }
+  .flipper.prev { left: 0; transform-origin: right center; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; box-shadow: 0 2px 18px rgba(0,0,0,.2); }
+  .face.back { transform: rotateY(180deg); }
+
+  .msg { position: absolute; font-size: 1.1rem; font-weight: 300; text-align: center; padding: 1rem; }
+
+  /* Section + download controls */
+  .controls { display: flex; align-items: center; gap: 1rem; padding: 0 1vw 1vh; }
+  .secgroup { flex: 1; display: flex; align-items: center; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+  .sec, .dl {
+    font-family: var(--font-body); font-weight: 300; font-size: clamp(.95rem, 1.2vw, 1.3rem); letter-spacing: -.01em;
+    color: var(--ink); background: none; border: 0; cursor: pointer; text-decoration: none; padding: .4rem .6rem;
+  }
+  .sec:hover:not(:disabled), .dl:hover, .sec:focus-visible, .dl:focus-visible { font-weight: 700; }
+  .sec:disabled { opacity: .3; cursor: default; }
+  .secname { font-family: var(--font-head); font-size: .75rem; min-width: 8rem; text-align: center; }
+
+  /* Footer */
+  footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: 1vh 1vw 2vh; }
+  .nav { font-family: var(--font-head); font-size: .75rem; white-space: nowrap; }
+  .nav a { color: var(--ink); text-decoration: none; }
+  .nav a:hover, .nav a:focus-visible { text-decoration: underline; }
+  .nav .sep { margin: 0 .35em; }
+  .credit { font-family: var(--font-head); font-size: .75rem; }
+
+  @media (max-width: 1000px) {
+    .viewer { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .stage { grid-column: 1 / -1; }
+    .turn.prev { text-align: left; }
+    .turn.next { text-align: right; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .nav { white-space: normal; line-height: 1.8; }
+    .credit { align-self: flex-end; }
+  }
+  @media (prefers-reduced-motion: reduce) { .flipper { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>read the work-to-date</h1>
+  <p class="sub">This work is a slightly amended version of the Master in Urban Planning Thesis which can be found <a href="https://dash.harvard.edu/entities/publication/6a14af7a-bd28-4656-9d26-18488111bea4">here</a>.</p>
+  <hr class="dots">
+</header>
+
+<main class="viewer">
+  <button class="turn prev" id="prev" aria-label="Previous page" disabled>previous<br>page<br>&lt;&lt;</button>
+
+  <div class="stage" id="stage">
+    <div class="book" id="book">
+      <div class="pg left" id="pgL"></div>
+      <div class="pg right" id="pgR"></div>
+      <div class="flipper" id="flip">
+        <div class="face front" id="faceF"></div>
+        <div class="face back" id="faceB"></div>
+      </div>
+    </div>
+    <p class="msg" id="msg">Loading…</p>
+  </div>
+
+  <button class="turn next" id="next" aria-label="Next page" disabled>next page<br>&gt; &gt;</button>
+</main>
+
+<div class="controls">
+  <div class="secgroup" id="secGroup">
+    <button class="sec" id="prevSec" disabled>&lt;&lt; previous section</button>
+    <span class="secname" id="secName"></span>
+    <button class="sec" id="nextSec" disabled>next section &gt;&gt;</button>
+  </div>
+  <a class="dl" id="dl" href="work-to-date.pdf" download>download pdf</a>
+</div>
+
+<footer>
+  <nav class="nav" aria-label="Site">
+    <a href="index.html">homepage</a><span class="sep">|</span>
+    <a href="about-project.html">about the project</a><span class="sep">|</span>
+    <a href="map-data.html">explore the data</a><span class="sep">|</span>
+    <a href="get-in-touch.html">get in touch</a><span class="sep"></a>
+  </nav>
+  <p class="credit">© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(async function () {
+  /* ------------ SETTINGS ------------ */
+  const PDF_URL = "TheMFCProject_pilot.pdf";   // <-- your PDF file name (put it next to this page)
+  const COVER_ALONE = true;             // true: page 1 sits alone on the right, like a real book
+  const TURN_MS = 900;                  // page-turn speed in milliseconds
+  const DOWNLOAD_NAME = "TheMFCProject_pilot.pdf"; // file name people get when they click "download pdf"
+
+  // Section breaks. "page" is the PDF page number where the section starts.
+  // Replace these placeholders with your own titles and page numbers (leave the list empty to hide the section buttons).
+ const SECTIONS = [
+ { title: "Beginning", page: 1 },
+ { title: "Section 1: Grounding the Framework", page: 8 },
+  { title: "Section 2: Where can you care?", page: 37 },
+  { title: "Section 3: Spaces as agents of care", page: 44 },
+  { title: "Section 4: Conclusion + Appendices", page: 65}
+];
+  /* ---------------------------------- */
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const $ = id => document.getElementById(id);
+  const book = $("book"), stage = $("stage"), pgL = $("pgL"), pgR = $("pgR"), flip = $("flip");
+  const faceF = $("faceF"), faceB = $("faceB"), prevBtn = $("prev"), nextBtn = $("next"), msg = $("msg");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  let pdf, mode, aspect, spreads = [], idx = 0, busy = false, bookW = 0, bookH = 0;
+  const cache = new Map();
+  const prevSecBtn = $("prevSec"), nextSecBtn = $("nextSec"), secName = $("secName"), dl = $("dl");
+  dl.href = PDF_URL; dl.setAttribute("download", DOWNLOAD_NAME);
+
+  try {
+    pdf = await pdfjsLib.getDocument(PDF_URL).promise;
+  } catch (e) {
+    msg.textContent = "The PDF could not be loaded. Check the file name and that it is in the same folder as this page.";
+    return;
+  }
+  msg.remove();
+
+  // One PDF page wider than tall = each PDF page is already a two-page spread
+  const N = pdf.numPages;
+  const shapes = await Promise.all(Array.from({ length: N }, async (_, i) => {
+    const v = (await pdf.getPage(i + 1)).getViewport({ scale: 1 });
+    return v.width / v.height;
+  }));
+aspect = [...shapes].sort((a, b) => a - b)[Math.floor(N / 2)];
+  mode = aspect > 1.2 ? "spread" : "pages";
+  const isSingle = n => mode === "pages" || shapes[n - 1] < aspect * 0.75;
+  const D = n => ({ n, part: "full" });
+    if (mode === "spread") {
+    for (let n = 1; n <= N; n++) {
+      if (isSingle(n)) spreads.push(n === N && N > 1 ? [D(n), null] : [null, D(n)]);
+      else spreads.push([{ n, part: "L" }, { n, part: "R" }]);
+    }
+  } else {
+    let n = 1; n <= N; n++) spreads.push([{ n, part: "L" }, { n, part: "R" }]);
+  } else {
+    const D = n => ({ n, part: "full" });
+    let n = 1;
+    if (COVER_ALONE) { spreads.push([null, D(1)]); n = 2; }
+    for (; n <= N; n += 2) spreads.push([D(n), n + 1 <= N ? D(n + 1) : null]);
+  }
+
+  // Turn each section's page number into the spread it appears on
+  const spreadOf = p => spreads.findIndex(sp => sp.some(d => d && d.n === p));
+  const secs = SECTIONS
+    .filter(x => x.page >= 1 && x.page <= N)
+    .sort((a, b) => a.page - b.page)
+    .map(x => ({ title: x.title, i: spreadOf(x.page) }))
+    .filter(x => x.i >= 0);
+  if (!secs.length) $("secGroup").style.display = "none";
+
+  function updateSections() {
+    let c = -1;
+    secs.forEach((x, k) => { if (x.i <= idx) c = k; });
+    // previous section: start of this section if you're part-way in, otherwise the one before
+    let prevT = null;
+    if (c >= 0 && idx > secs[c].i) prevT = secs[c].i;
+    else if (c > 0) prevT = secs[c - 1].i;
+    const next = secs.find(x => x.i > idx);
+    prevSecBtn.dataset.target = prevT === null ? "" : prevT;
+    nextSecBtn.dataset.target = next ? next.i : "";
+    prevSecBtn.disabled = prevT === null;
+    nextSecBtn.disabled = !next;
+    secName.textContent = c >= 0 ? secs[c].title : "";
+  }
+
+  function layout() {
+    const aw = stage.clientWidth, ah = stage.clientHeight;
+    const ba = mode === "spread" ? aspect : aspect * 2;
+    let h = ah, w = h * ba;
+    if (w > aw) { w = aw; h = w / ba; }
+    bookW = Math.floor(w); bookH = Math.floor(h);
+    book.style.width = bookW + "px";
+    book.style.height = bookH + "px";
+  }
+
+  function getRendered(n) {
+    if (!cache.has(n)) {
+      cache.set(n, (async () => {
+        const page = await pdf.getPage(n);
+        const base = page.getViewport({ scale: 1 });
+        const targetW = (mode === "spread" && !isSingle(n) ? bookW : bookW / 2) * dpr;
+        const vp = page.getViewport({ scale: targetW / base.width });
+        const c = document.createElement("canvas");
+        c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        return c;
+      })());
+    }
+    return cache.get(n);
+  }
+
+  // alignRight = true for a left-hand page, so it sits against the spine
+  async function fill(el, d, alignRight) {
+    if (!d) { el.replaceChildren(); return; }
+    const src = await getRendered(d.n);
+    const c = document.createElement("canvas");
+    c.width = Math.round(bookW / 2 * dpr); c.height = Math.round(bookH * dpr);
+    const sw = d.part === "full" ? src.width : src.width / 2;
+    const sx = d.part === "R" ? src.width / 2 : 0;
+    const k = Math.min(c.width / sw, c.height / src.height); // keep the original proportions
+    const dw = sw * k, dh = src.height * k;
+    const dx = alignRight ? c.width - dw : 0;
+    const dy = (c.height - dh) / 2;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, sx, 0, sw, src.height, dx, dy, dw, dh);
+    el.replaceChildren(c);
+  }
+
+  function updateButtons() {
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === spreads.length - 1;
+    updateSections();
+  }
+
+  function prefetch() {
+    [idx - 1, idx + 1].forEach(i => {
+      if (spreads[i]) spreads[i].forEach(d => d && getRendered(d.n));
+    });
+  }
+
+  async function show(i) {
+    await Promise.all([fill(pgL, spreads[i][0], true), fill(pgR, spreads[i][1], false)]);
+    idx = i; updateButtons(); prefetch();
+  }
+
+  async function go(t) {
+    if (busy || t === idx || t < 0 || t >= spreads.length) return;
+    const dir = t > idx ? 1 : -1;
+    busy = true;
+    const cur = spreads[idx], tgt = spreads[t];
+    flip.className = "flipper " + (dir > 0 ? "next" : "prev");
+
+    if (dir > 0) await Promise.all([fill(pgR, tgt[1], false), fill(faceF, cur[1], false), fill(faceB, tgt[0], true)]);
+    else         await Promise.all([fill(pgL, tgt[0], true), fill(faceF, cur[0], true), fill(faceB, tgt[1], false)]);
+
+    flip.style.transition = "none";
+    flip.style.transform = "rotateY(0deg)";
+    flip.style.display = "block";
+    void flip.offsetWidth; // restart the animation from flat
+    flip.style.transition = "transform " + TURN_MS + "ms ease-in-out";
+    flip.style.transform = dir > 0 ? "rotateY(-180deg)" : "rotateY(180deg)";
+    await new Promise(r => setTimeout(r, TURN_MS + 40));
+
+    if (dir > 0) await fill(pgL, tgt[0], true); else await fill(pgR, tgt[1], false);
+    flip.style.display = "none";
+    flip.style.transition = "none";
+    flip.style.transform = "none";
+    idx = t; busy = false; updateButtons(); prefetch();
+  }
+
+  prevBtn.addEventListener("click", () => go(idx - 1));
+  nextBtn.addEventListener("click", () => go(idx + 1));
+  prevSecBtn.addEventListener("click", () => go(Number(prevSecBtn.dataset.target)));
+  nextSecBtn.addEventListener("click", () => go(Number(nextSecBtn.dataset.target)));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") go(idx + 1);
+    if (e.key === "ArrowLeft") go(idx - 1);
+  });
+
+  let timer;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      while (busy) await new Promise(r => setTimeout(r, 100));
+      layout(); cache.clear(); show(idx);
+    }, 200);
+  });
+
+  layout();
+  show(0);
+})();
+</script>
+</body>
+</html>

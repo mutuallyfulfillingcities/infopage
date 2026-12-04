@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the data | The Mutually Fulfilling Cities Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --navy: #0b2247;
+    --ink: #111;
+    --font-head: "Poppins", system-ui, sans-serif;
+    --font-body: "Roboto", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-body); color: var(--ink); background: #fff;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 0 2vw;
+  }
+
+  /* Heading */
+  .top { text-align: right; padding-top: 2.5vh; }
+  h1 { font-weight: 300; font-size: clamp(1.8rem, 3vw, 3.6rem); letter-spacing: -.05em; line-height: 1.1; }
+  .sub { font-weight: 400; font-size: clamp(.95rem, 1.2vw, 1.4rem); letter-spacing: -.01em; margin-top: .3em; }
+  hr.dots { border: 0; border-top: 2px dotted #333; margin: 1.2vh 0 0; }
+
+  /* Map */
+  .viewer { flex: 1; min-height: 0; padding: 2vh 0; display: flex; justify-content: center; }
+  #map { width: min(100%, 71vw); height: 100%; background: #e8efef; }
+  .note { position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); bottom: 12vh; background: #fff; padding: .6rem 1rem; border: 1px solid #ccc; font-size: .95rem; display: none; }
+
+  /* Pins */
+  .pin { background: none; border: 0; }
+  .pin svg { display: block; transition: transform .15s ease; transform-origin: 50% 100%; }
+  .pin:hover svg, .pin:focus svg { transform: scale(1.18); }
+
+  /* Popup message */
+  .leaflet-popup-content { font-family: var(--font-body); font-weight: 300; font-size: 1rem; line-height: 1.35; margin: 14px 18px; }
+  .leaflet-container { font-family: var(--font-body); }
+
+  /* Footer */
+  footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: 1vh 1vw 2vh; }
+  .nav { font-family: var(--font-head); font-size: .75rem; white-space: nowrap; }
+  .nav a { color: var(--ink); text-decoration: none; }
+  .nav a:hover, .nav a:focus-visible { text-decoration: underline; }
+  .nav .sep { margin: 0 .35em; }
+  .credit { font-family: var(--font-head); font-size: .75rem; }
+
+  @media (max-width: 1000px) {
+    #map { width: 100%; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .nav { white-space: normal; line-height: 1.8; }
+    .credit { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>explore the data</h1>
+  <p class="sub">Where do caregivers love going in the Boston Area and why? Click on a pin to see why caregivers love this location.</p>
+  <hr class="dots">
+</header>
+
+<main class="viewer">
+  <div id="map" role="region" aria-label="Map of places caregivers love in the Greater Boston area"></div>
+  <p class="note" id="note"></p>
+</main>
+
+<footer>
+  <nav class="nav" aria-label="Site">
+    <a href="index.html">homepage</a><span class="sep">|</span>
+    <a href="read-work.html">read the work to date</a><span class="sep">|</span>
+    <a href="about-project.html">about the project</a><span class="sep">|</span>
+    <a href="get-in-touch.html">get in touch</a><span class="sep"></a>
+  </nav>
+  <p class="credit">© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(async function () {
+  /* ------------ SETTINGS ------------ */
+  const DATA_URL = "loved-places-boston.xlsx";        // <-- your Excel file, in the same folder as this page
+  const CENTRE = [42.36, -71.08];          // Greater Boston
+  const START_ZOOM = 12;
+  const PINK = "#d63fd6";
+  const YELLOW = "#f2d11a";                // only used if your Excel has a colour column containing "yellow"
+
+  // Map style. Standard OpenStreetMap:
+  const TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+  const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  // For a paler look (still OpenStreetMap data), swap in these two lines instead:
+  // const TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+  // const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  /* ---------------------------------- */
+
+  const map = L.map("map", { center: CENTRE, zoom: START_ZOOM, minZoom: 9, maxZoom: 18 });
+  L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
+
+  const pinIcon = color => L.divIcon({
+    className: "pin",
+    html: '<svg viewBox="0 0 24 36" width="26" height="39" aria-hidden="true">' +
+          '<path d="M12 1C5.9 1 1 5.9 1 12c0 8.6 11 23 11 23s11-14.4 11-23C23 5.9 18.1 1 12 1z" fill="' + color + '" stroke="#fff" stroke-width="1.5"/>' +
+          '<circle cx="12" cy="12" r="4.2" fill="#fff" opacity=".85"/></svg>',
+    iconSize: [26, 39], iconAnchor: [13, 39], popupAnchor: [0, -34]
+  });
+
+  const note = document.getElementById("note");
+  function showNote(text) { note.textContent = text; note.style.display = "block"; }
+
+  // Find a column by any of several possible header names
+  function pick(row, names) {
+    for (const k of Object.keys(row)) if (names.includes(k.trim().toLowerCase())) return row[k];
+    return "";
+  }
+
+  try {
+    const res = await fetch(DATA_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const wb = XLSX.read(await res.arrayBuffer(), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+
+    let count = 0;
+    rows.forEach(row => {
+      const lat = parseFloat(pick(row, ["latitude", "lat", "y"]));
+      const lng = parseFloat(pick(row, ["longitude", "lng", "lon", "long", "x"]));
+      if (isNaN(lat) || isNaN(lng)) return;
+      const message = String(pick(row, ["message", "why", "reason", "comment", "description", "text"]));
+      const colour = String(pick(row, ["colour", "color", "pin", "type"])).toLowerCase();
+
+      const marker = L.marker([lat, lng], { icon: pinIcon(colour.includes("yellow") ? YELLOW : PINK), keyboard: true, title: "Click to see why caregivers love this place" }).addTo(map);
+      const box = document.createElement("div");
+      box.textContent = message; // plain text, so nothing in the spreadsheet can run as code
+      marker.bindPopup(box, { maxWidth: 300 });
+      count++;
+    });
+    if (!count) showNote("No pins found. Check that your Excel file has latitude, longitude and message columns.");
+  } catch (e) {
+    console.error(e);
+    showNote("The map data could not be loaded. Check the Excel file name and that it is in the same folder as this page.");
+  }
+
+  window.addEventListener("resize", () => map.invalidateSize());
+})();
+</script>
+</body>
+</html>

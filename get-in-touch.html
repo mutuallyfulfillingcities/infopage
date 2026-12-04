@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the project | The Mutually Fulfilling Cities Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b2247;
+    --ink: #111;
+    --font-head: "Poppins", system-ui, sans-serif;
+    --font-body: "Roboto", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); color: var(--ink); background: #fff; }
+
+  .page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+  /* Left: image + site navigation */
+  .left { display: flex; flex-direction: column; padding: 6vh 3.5vw 3vh 3.5vw; }
+  .photo { flex: 1; min-height: 300px; overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; display: block; } /* adjust object-position to recentre */
+  .nav { margin-top: 2.5vh; font-family: var(--font-head); font-size: .75rem; }
+  .nav a { color: var(--ink); text-decoration: none; }
+  .nav a:hover, .nav a:focus-visible { text-decoration: underline; }
+  .nav .sep { margin: 0 .35em; }
+
+  /* Right: text, with dotted divider on its left edge */
+  .right {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 6vh 3vw 3vh 3vw;
+  }
+  .right::before { content: ""; position: absolute; left: 0; top: 3vh; bottom: 3vh; border-left: 2px dotted #333; }
+  h1 { font-weight: 300; font-size: clamp(1.8rem, 2.7vw, 3.2rem); letter-spacing: -.045em; line-height: 1.1; margin-bottom: 1.4vh; }
+  .text p { font-weight: 300; font-size: clamp(1.05rem, 1.55vw, 1.9rem); line-height: 1.22; letter-spacing: -.01em; margin-bottom: 1.3em; }
+  .text a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .text a:hover { color: var(--navy); }
+  .credit { align-self: flex-end; font-family: var(--font-head); font-size: .75rem; margin-top: 2rem; }
+
+ @media (max-width: 800px) {
+  .page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 4vh 6vw 3vh; }
+
+  /* let the photo, text, nav and credit sit directly in one column so they can be reordered */
+  .left, .right { display: contents; }
+  .right::before { display: none; }
+
+  .photo  { order: 1; flex: none; aspect-ratio: 4 / 3; min-height: 0; }
+  .text   { order: 2; margin-top: 1.5rem; }
+  .nav    { order: 3; margin-top: auto; padding-top: 1.5rem; line-height: 1.8; }
+  .credit { order: 4; margin-top: .8rem; align-self: flex-end; }
+} }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="left">
+    <div class="photo"><img src="images/get-touch.jpg" alt=""></div>
+    <nav class="nav" aria-label="Site">
+      <a href="index.html">homepage</a><span class="sep">|</span>
+      <a href="about-project.html">about the project</a><span class="sep">|</span>
+      <a href="read-work.html">read the work to date</a><span class="sep">|</span>
+      <a href="map-data.html">explore the data</a><span class="sep"></a>
+      
+    </nav>
+  </div>
+
+  <main class="right">
+    <div class="text">
+      <h1>get in touch</h1>
+      <p>Hi, I'm Prasanthi Cottingham. I'm an urban planner, and a mother of two from Aotearoa, New Zealand, currently living in the San Francisco Bay Area. My experiences of parenting in cities inspired The Mutually Fulfilling Cities Project. The pilot research combines my academic learnings and personal experiences of caregiving in urban space.</p>
+      <p>My dream is that The Mutually Fulfilling Cities Project inspires urban planners, urban designers, architects, and public servants to commit to shaping cities for intergenerational joy and fulfillment. I hope this initiative grows well beyond one person, and one thesis into a widespread commitment to nurture caregivers and children alike through urban spatial practice.   </p>
+      <p>Please reach out via <a href="https://www.linkedin.com/in/prasanthi-cottingham/" target="_blank" rel="noopener">LinkedIn</a> with any questions, collaboration requests, or just to have a chat :)</p>
+    </div>
+    <p class="credit">© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</p>
+  </main>
+
+  
+</div>
+</body>
+</html>

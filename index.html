@@ -7,80 +7,98 @@
 <meta name="description" content="Designing cities for intergenerational joy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&family=Roboto:wght@300;400;700&family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --navy: #0b1f4b;
-    --cream: #fbf7f0;
-    --coral: #e8685a;
-    --sky: #7fb8d9;
-    --sun: #f3c969;
-    --ink: #1b2233;
+    --navy: #0b2247;
+    --magenta: #ffffff;
+    --ink: #111;
     --font-head: "Poppins", system-ui, sans-serif;
     --font-body: "Roboto", system-ui, sans-serif;
+    --font-tag: "Roboto Condensed", "Roboto", system-ui, sans-serif;
+    --pad: 3vw;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { font-family: var(--font-body); color: var(--ink); background: var(--cream); line-height: 1.6; }
+  body { font-family: var(--font-body); color: var(--ink); background: #fff; }
 
-  /* Top nav: hidden over the hero, slides in once you scroll */
-  .nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 5vw; background: rgba(251,247,240,.92); backdrop-filter: blur(8px);
-    transform: translateY(-100%); transition: transform .4s ease;
+  /* ---------- Shared title + tagline ---------- */
+  .title {
+    font-family: var(--font-head); color: var(--navy); text-transform: uppercase;
+    font-weight: 300; font-size: clamp(1.1rem, 2.9vw, 3.4rem); letter-spacing: .14em; line-height: 1.15;
   }
-  .nav.show { transform: translateY(0); }
-  .nav strong { font-family: var(--font-head); color: var(--navy); font-size: .95rem; letter-spacing: .08em; }
-  .nav a { color: var(--navy); text-decoration: none; margin-left: 1.5rem; font-size: .95rem; }
-  .nav a:hover { color: var(--coral); }
+  .title b { font-weight: 700; }
+  .tagline { font-family: var(--font-tag); font-weight: 400; color: var(--navy); font-size: clamp(1rem, 1.6vw, 1.8rem); letter-spacing: -.02em; }
 
-  /* HERO: your image, full screen. It fades and drifts as you scroll. */
-  .hero { position: relative; height: 100vh; min-height: 480px; overflow: hidden; background: #e9e4dc; }
+  /* ---------- Hero: text hovering over the image ---------- */
+  .hero { position: relative; height: 100vh; height: 100dvh; min-height: 480px; overflow: hidden; background: #fff; }
   .hero-img {
-    position: absolute; inset: -5% 0; /* extra room for the parallax drift */
-    background: url("images/hero.jpg") center / cover no-repeat;
+    position: absolute; inset: -5% 0;
+    background: url("images/hero.jpg") center / cover no-repeat; /* <-- your hero image */
     will-change: transform, opacity;
   }
-  .hero h1 { /* the title is already in the image; this keeps it readable by screen readers and search engines */
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
-  }
-  .scroll-cue {
-    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-    color: var(--navy); font-family: var(--font-head); font-size: .75rem; letter-spacing: .25em;
+.hero-wash { position: absolute; inset: 0; background: rgba(255,255,255,.75); }  .hero-text { position: absolute; left: var(--pad); right: var(--pad); top: 50%; }
+  .hero-text .tagline { margin-top: .3em; }
+.hero-credit { position: absolute; right: 1.2vw; bottom: 1vh; font-family: var(--font-head); font-size: .75rem; color: var(--ink); }  .scroll-cue {
+    position: absolute; bottom: 4vh; left: 50%; transform: translateX(-50%);
+    color: var(--navy); font-family: var(--font-head); font-size: .99rem; letter-spacing: .25em;
     text-transform: uppercase; text-decoration: none; text-align: center; transition: opacity .3s;
   }
-  .scroll-cue span { display: block; margin-top: 6px; font-size: 1.2rem; animation: bob 1.6s infinite; }
-  @keyframes bob { 50% { transform: translateY(6px); } }
+  .scroll-cue span { display: block; margin-top: 4px; font-size: 1.1rem; animation: bob 1.6s infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
 
-  /* SECTIONS: each has its own colour, so the page visibly "changes" as you scroll */
-  section.panel { padding: 14vh 8vw; min-height: 80vh; display: flex; align-items: center; }
-  .inner { max-width: 760px; margin: 0 auto; }
-  .panel h2 { font-family: var(--font-head); font-weight: 700; color: var(--navy); font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: .04em; margin-bottom: 1rem; text-transform: uppercase; }
-  .panel p { font-size: 1.15rem; margin-bottom: 1rem; font-weight: 300; }
-  .eyebrow { font-family: var(--font-head); letter-spacing: .3em; font-size: .8rem; text-transform: uppercase; color: var(--coral); margin-bottom: .5rem; }
+  /* ---------- Page below the hero ---------- */
+.page { padding: 3vh var(--pad) 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .masthead { border-bottom: 2px solid var(--magenta); padding-bottom: .1em; }
+  .masthead + .tagline { margin-top: .2em; }
+  hr.dots { border: 0; border-top: 2px dotted #333; margin: 1.2vh 0 1.6vh; }
 
-  #about   { background: var(--cream); }
-  #ideas   { background: var(--sky); }
-  #join    { background: var(--sun); }
-  #contact { background: var(--navy); color: var(--cream); }
-  #contact h2, #contact .eyebrow { color: var(--cream); }
-  #contact a { color: var(--sun); }
+  .row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; align-items: end;
+    text-decoration: none; color: var(--ink);
+    transition: transform .3s ease; transform-origin: center;
+  }
+  .row .label {
+    font-family: var(--font-body); font-weight: 300; font-size: clamp(1.2rem, 1.9vw, 2.2rem);
+    letter-spacing: -.02em; padding-bottom: .15em; transition: font-weight .25s ease;
+  }
+  .row .frame { aspect-ratio: 870 / 182; overflow: hidden; background: var(--navy); }
+  .row .frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
 
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
-  .card { background: rgba(255,255,255,.75); border-radius: 14px; padding: 1.3rem; }
-  .card h3 { font-family: var(--font-head); color: var(--navy); font-size: 1.05rem; margin-bottom: .4rem; }
-  .card p { font-size: 1rem; margin: 0; }
+  img[src$="about.jpg"]    { object-position: 50% 65%; }
+img[src$="work.jpg"]     { object-position: 50% 60%; }
+img[src$="data.jpg"]     { object-position: 50% 50%; }
+img[src$="involved.jpg"] { object-position: 50% 60%; }
 
-  .btn { display: inline-block; margin-top: .8rem; padding: .8rem 1.6rem; background: var(--navy); color: var(--cream); font-family: var(--font-head); text-decoration: none; border-radius: 999px; letter-spacing: .08em; }
-  .btn:hover { background: var(--coral); }
+  /* image on the left, text on the right */
+  .row.flip .frame { order: -1; }
+  .row.flip .label { text-align: right; }
 
-  /* Reveal-on-scroll */
-  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s ease; }
+  /* hover / keyboard focus: pair grows slightly and the text goes bold */
+  .row:hover, .row:focus-visible { transform: scale(1.02); }
+  .row:hover .label, .row:focus-visible .label { font-weight: 700; }
+  .row:focus-visible { outline: 2px solid var(--navy); outline-offset: 6px; }
+
+  footer { display: flex; justify-content: space-between; align-items: flex-end; padding: 1.5vh 0 1.5vh; }
+  footer .links { font-family: var(--font-head); font-size: 1rem; }
+  footer .links a { color: var(--ink); text-decoration: none; }
+  footer .links a:hover { text-decoration: underline; }
+footer .credit { font-family: var(--font-head); font-size: .75rem; }
+footer { margin-top: auto; }
+  /* Rows fade up as they scroll into view */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .3s ease; }
   .reveal.in { opacity: 1; transform: none; }
+  .row.reveal.in:hover, .row.reveal.in:focus-visible { transform: scale(1.02); }
 
-  footer { background: #07142f; color: #aab3c9; text-align: center; padding: 1.5rem; font-size: .85rem; }
-
+  @media (max-width: 700px) {
+    .row, .row.flip { grid-template-columns: 1fr; gap: .5rem; }
+    .row .frame, .row.flip .frame { order: 0; }
+    .row .label, .row.flip .label { order: 1; text-align: left; }
+    .hero-text { top: 42%; }
+    .hero-text .title { font-size: 2rem; letter-spacing: .08em; }
+    .hero-text .tagline { font-size: 1.25rem; }
+    footer { flex-direction: column; align-items: flex-start; gap: .6rem; }
+  }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
@@ -90,81 +108,66 @@
 </head>
 <body>
 
-<nav class="nav" id="nav">
-  <strong>THE MUTUALLY FULFILLING CITIES PROJECT</strong>
-  <div>
-    <a href="#about">About</a>
-    <a href="#ideas">Ideas</a>
-    <a href="#join">Get involved</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
 <header class="hero" id="top">
-  <div class="hero-img" id="heroImg" role="img" aria-label="A Lisbon square with bunting, a café terrace and a children's playground"></div>
-  <h1>The Mutually Fulfilling Cities Project: designing cities for intergenerational joy</h1>
-  <a class="scroll-cue" id="cue" href="#about">Scroll<span>↓</span></a>
+  <div class="hero-img" id="heroImg" role="img" aria-label="Hero image"></div>
+  <div class="hero-wash"></div>
+  <div class="hero-text">
+    <h1 class="title">The <b>Mutually Fulfilling Cities</b> Project</h1>
+    <p class="tagline">designing cities for intergenerational joy.</p>
+  </div>
+  <a class="scroll-cue" id="cue" href="#page">Scroll<span>↓</span></a>
 </header>
 
-<section class="panel" id="about">
-  <div class="inner reveal">
-    <p class="eyebrow">About</p>
-    <h2>Cities for every age</h2>
-    <p>Replace this with a short introduction to the project: what it is, who it’s for and why it matters.</p>
-    <p>Children, parents, and older neighbours all share the same streets and squares. This project explores how to design places where each generation’s presence makes the others’ lives better.</p>
-  </div>
-</section>
+<main class="page" id="page">
+  <div class="masthead title">The <b>Mutually Fulfilling Cities</b> Project</div>
+  <p class="tagline">designing cities for intergenerational joy.</p>
+  <hr class="dots">
 
-<section class="panel" id="ideas">
-  <div class="inner reveal">
-    <p class="eyebrow">Ideas</p>
-    <h2>What we explore</h2>
-    <div class="cards">
-      <div class="card"><h3>Shared public spaces</h3><p>Playgrounds beside café terraces, benches within sight of slides.</p></div>
-      <div class="card"><h3>Everyday mobility</h3><p>Streets that feel safe and easy for a toddler and a grandparent alike.</p></div>
-      <div class="card"><h3>Community life</h3><p>Festivals, markets, and rituals that bring generations together.</p></div>
-    </div>
-  </div>
-</section>
+  <!-- Replace each href="#" with the real page when you build it -->
+  <a class="row reveal" href="about-project.html">
+    <span class="label">about the project</span>
+    <div class="frame"><img src="images/about.jpg" alt=""></div>
+  </a>
+  <hr class="dots">
 
-<section class="panel" id="join">
-  <div class="inner reveal">
-    <p class="eyebrow">Get involved</p>
-    <h2>Join the conversation</h2>
-    <p>Tell visitors how they can take part: share a story, suggest a place, collaborate on research, or follow along.</p>
-    <a class="btn" href="#contact">Get in touch</a>
-  </div>
-</section>
+  <a class="row flip reveal" href="read-work.html">
+    <span class="label">read the work-to-date</span>
+    <div class="frame"><img src="images/work.jpg" alt=""></div>
+  </a>
+  <hr class="dots">
 
-<section class="panel" id="contact">
-  <div class="inner reveal">
-    <p class="eyebrow">Contact</p>
-    <h2>Say hello</h2>
-    <p>Email: <a href="mailto:you@example.com">you@example.com</a></p>
-  </div>
-</section>
+  <a class="row reveal" href="map-data.html">
+    <span class="label">explore the data</span>
+    <div class="frame"><img src="images/data.jpg" alt=""></div>
+  </a>
+  <hr class="dots">
 
-<footer>© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</footer>
+  <a class="row flip reveal" href="get-in-touch.html">
+    <span class="label">get in touch</span>
+    <div class="frame"><img src="images/involved.jpg" alt=""></div>
+  </a>
+  <hr class="dots">
+
+  <footer>
+    <div class="credit">© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</div>
+  </footer>
+</main>
 
 <script>
-  const nav = document.getElementById("nav");
   const heroImg = document.getElementById("heroImg");
   const cue = document.getElementById("cue");
-  const heroH = () => document.getElementById("top").offsetHeight;
+  const hero = document.getElementById("top");
 
-  // Hero: parallax drift + fade out as you scroll past it; nav slides in
+  // Hero drifts and fades slightly as you scroll away from it
   function onScroll() {
-    const y = window.scrollY, h = heroH();
-    const p = Math.min(y / h, 1);
-    heroImg.style.transform = "translateY(" + (y * 0.25) + "px) scale(" + (1 + p * 0.06) + ")";
-    heroImg.style.opacity = 1 - p * 0.6;
+    const y = window.scrollY, p = Math.min(y / hero.offsetHeight, 1);
+    heroImg.style.transform = "translateY(" + (y * 0.25) + "px) scale(" + (1 + p * 0.05) + ")";
     cue.style.opacity = 1 - p * 3;
-    nav.classList.toggle("show", y > h * 0.6);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // Sections fade up when they enter the viewport
+  // Rows fade in as they enter the viewport
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
   }, { threshold: 0.2 });
