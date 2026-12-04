@@ -24,7 +24,7 @@
 
   /* Heading */
   .top { text-align: right; padding-top: 2.5vh; }
-  h1 { font-weight: 300; font-size: clamp(1.8rem, 3vw, 3.6rem); letter-spacing: -.05em; line-height: 1.1; }
+  h1 { font-weight: 300; font-size: clamp(1.2rem, 2.3vw, 2.8rem); letter-spacing: -.05em; line-height: 1.1; }
   .sub { font-weight: 400; font-size: clamp(.95rem, 1.2vw, 1.4rem); letter-spacing: -.01em; margin-top: .3em; }
   hr.dots { border: 0; border-top: 2px dotted #333; margin: 1.2vh 0 0; }
 
@@ -32,6 +32,7 @@
   .viewer { flex: 1; min-height: 0; padding: 2vh 0; display: flex; justify-content: center; }
   #map { width: min(100%, 71vw); height: 100%; background: #e8efef; }
   .note { position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); bottom: 12vh; background: #fff; padding: .6rem 1rem; border: 1px solid #ccc; font-size: .95rem; display: none; }
+  .leaflet-tile-pane { filter: grayscale(.7) brightness(1.08) contrast(.85); }
 
   /* Pins */
   .pin { background: none; border: 0; }
@@ -95,12 +96,6 @@
   // Map style. Standard OpenStreetMap:
   const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
   const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-// const TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-// const ATTRIBUTION = '... CARTO ...';
-  // For a paler look (still OpenStreetMap data), swap in these two lines instead:
-  // const TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-  // const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-  /* ---------------------------------- */
 
   const map = L.map("map", { center: CENTRE, zoom: START_ZOOM, minZoom: 9, maxZoom: 18 });
   L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
@@ -138,8 +133,14 @@
 
       const marker = L.marker([lat, lng], { icon: pinIcon(colour.includes("yellow") ? YELLOW : PINK), keyboard: true, title: "Click to see why caregivers love this place" }).addTo(map);
       const box = document.createElement("div");
-      box.textContent = message; // plain text, so nothing in the spreadsheet can run as code
-      marker.bindPopup(box, { maxWidth: 300 });
+if (message.trim()) {
+  box.textContent = message; // plain text, so nothing in the spreadsheet can run as code
+} else {
+  const em = document.createElement("em");
+  em.textContent = "no comment added";
+  box.appendChild(em);
+}
+marker.bindPopup(box, { maxWidth: 300 });
       count++;
     });
     if (!count) showNote("No pins found. Check that your Excel file has latitude, longitude and message columns.");
