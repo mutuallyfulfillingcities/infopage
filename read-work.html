@@ -23,8 +23,8 @@
 
   /* Heading */
   .top { text-align: right; padding-top: 2.5vh; }
-  h1 { font-weight: 300; font-size: clamp(1.8rem, 3vw, 3.6rem); letter-spacing: -.05em; line-height: 1.1; }
-  .sub { font-weight: 400; font-size: clamp(.95rem, 1.2vw, 1.4rem); letter-spacing: -.01em; margin-top: .3em; }
+  h1 { font-weight: 300; font-size: clamp(1.2rem, 2.3vw, 2.8rem); letter-spacing: -.05em; line-height: 1.1; }
+  .sub { font-weight: 400; font-size: clamp(.80rem, 1vw, 1.2rem); letter-spacing: -.01em; margin-top: .3em; }
   .sub a { color: inherit; text-underline-offset: 3px; }
   .sub a:hover { color: var(--navy); }
   hr.dots { border: 0; border-top: 2px dotted #333; margin: 1.2vh 0 0; }
@@ -178,30 +178,27 @@
   }
   msg.remove();
 
-  // One PDF page wider than tall = each PDF page is already a two-page spread
+    // One PDF page wider than tall = each PDF page is already a two-page spread
   const N = pdf.numPages;
   const shapes = await Promise.all(Array.from({ length: N }, async (_, i) => {
     const v = (await pdf.getPage(i + 1)).getViewport({ scale: 1 });
     return v.width / v.height;
   }));
-aspect = [...shapes].sort((a, b) => a - b)[Math.floor(N / 2)];
+  aspect = [...shapes].sort((a, b) => a - b)[Math.floor(N / 2)];
   mode = aspect > 1.2 ? "spread" : "pages";
+  // In a PDF of spreads, a page that is much narrower than the rest (a title page or back cover) is a single page
   const isSingle = n => mode === "pages" || shapes[n - 1] < aspect * 0.75;
   const D = n => ({ n, part: "full" });
-    if (mode === "spread") {
+  if (mode === "spread") {
     for (let n = 1; n <= N; n++) {
       if (isSingle(n)) spreads.push(n === N && N > 1 ? [D(n), null] : [null, D(n)]);
       else spreads.push([{ n, part: "L" }, { n, part: "R" }]);
     }
   } else {
-    let n = 1; n <= N; n++) spreads.push([{ n, part: "L" }, { n, part: "R" }]);
-  } else {
-    const D = n => ({ n, part: "full" });
     let n = 1;
     if (COVER_ALONE) { spreads.push([null, D(1)]); n = 2; }
     for (; n <= N; n += 2) spreads.push([D(n), n + 1 <= N ? D(n + 1) : null]);
   }
-
   // Turn each section's page number into the spread it appears on
   const spreadOf = p => spreads.findIndex(sp => sp.some(d => d && d.n === p));
   const secs = SECTIONS
