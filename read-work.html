@@ -91,6 +91,14 @@
     .credit { align-self: flex-end; }
   }
   @media (prefers-reduced-motion: reduce) { .flipper { transition: none !important; } }
+.phone-note { display: none; }
+
+@media (max-width: 700px) {
+  .viewer, .secgroup { display: none; }
+  .phone-note { display: block; flex: 1; padding: 4vh 4vw 2vh; font-size: 1.1rem; font-weight: 300; line-height: 1.35; }
+  .controls { justify-content: flex-start; padding: 0 4vw 3vh; }
+  .dl { font-weight: 700; text-decoration: underline; padding-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -118,7 +126,7 @@
 
   <button class="turn next" id="next" aria-label="Next page" disabled>next page<br>&gt; &gt;</button>
 </main>
-
+<p class="phone-note">Sorry! The online PDF reader is not available on a phone, please download or switch to a desktop view.</p>
 <div class="controls">
   <div class="secgroup" id="secGroup">
     <button class="sec" id="prevSec" disabled>&lt;&lt; previous section</button>
@@ -133,7 +141,7 @@
     <a href="index.html">homepage</a><span class="sep">|</span>
     <a href="about-project.html">about the project</a><span class="sep">|</span>
     <a href="map-data.html">explore the data</a><span class="sep">|</span>
-    <a href="get-in-touch.html">get in touch</a><span class="sep"></a>
+    <a href="get-in-touch.html">get in touch</a>
   </nav>
   <p class="credit">© The Mutually Fulfilling Cities Project by Prasanthi Cottingham.</p>
 </footer>
@@ -169,6 +177,7 @@
   const cache = new Map();
   const prevSecBtn = $("prevSec"), nextSecBtn = $("nextSec"), secName = $("secName"), dl = $("dl");
   dl.href = PDF_URL; dl.setAttribute("download", DOWNLOAD_NAME);
+  if (window.matchMedia("(max-width: 700px)").matches) return; // phones: don't load the viewer
 
   try {
     pdf = await pdfjsLib.getDocument(PDF_URL).promise;
