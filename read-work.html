@@ -37,7 +37,7 @@
   .stage { min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .turn {
     background: none; border: 0; cursor: pointer; align-self: center;
-    font-family: var(--font-body); font-weight: 300; font-size: clamp(1rem, 1.5vw, 1.7rem);
+    font-family: var(--font-body); font-weight: 300; font-size: clamp(0.8rem, 1.5vw, 1.2rem);
     letter-spacing: -.01em; line-height: 1.25; color: var(--ink); padding: 1rem 1.5rem;
   }
   .turn.prev { text-align: right; }
@@ -150,13 +150,10 @@
 <script>
 (async function () {
   /* ------------ SETTINGS ------------ */
-  const PDF_URL = "TheMFCProject_pilot4.pdf";   // <-- your PDF file name (put it next to this page)
-  const COVER_ALONE = true;             // true: page 1 sits alone on the right, like a real book
-  const TURN_MS = 900;                  // page-turn speed in milliseconds
-  const DOWNLOAD_NAME = "TheMFCProject_pilot4.pdf"; // file name people get when they click "download pdf"
-
-  // Section breaks. "page" is the PDF page number where the section starts.
-  // Replace these placeholders with your own titles and page numbers (leave the list empty to hide the section buttons).
+  const PDF_URL = "TheMFCProject_pilot4.pdf";   
+  const COVER_ALONE = true;             
+  const TURN_MS = 900;                  
+  const DOWNLOAD_NAME = "TheMFCProject_pilot4.pdf"; 
  const SECTIONS = [
  { title: "Beginning", page: 1 },
  { title: "Section 1: Grounding the Framework", page: 8 },
