@@ -114,7 +114,7 @@
   const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
   /* ---------------------------------- */
 
-  const map = L.map("map", { center: CENTRE, zoom: START_ZOOM, minZoom: 9, maxZoom: 18 });
+  const map = L.map("map", { center: CENTRE, zoom: START_ZOOM, minZoom: 9, maxZoom: 19 });
   L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
 
   const pinIcon = color => L.divIcon({
